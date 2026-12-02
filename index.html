@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graft 360 | Research Prototype</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">GRAFT <span>360</span></div>
+  <p>Research data entry and calculation prototype — FastAPI edition</p>
+</header>
+<main>
+  <section class="panel">
+    <h1>Patient Data</h1>
+    <p class="muted">Enter sample measurements. The API validates inputs before calculation and storage.</p>
+    <form id="patient-form">
+      <div class="grid">
+        <label>Patient ID<input name="patient_id" required placeholder="DEMO-101"></label>
+        <label>Test date<input name="test_date" type="date" required></label>
+        <label>Reaction copies (copies/µL)<input name="C_rxn_copies_uL" type="number" min="0" step="any" required></label>
+        <label>Reaction volume (µL)<input name="V_rxn_uL" type="number" min="0.000001" step="any" required></label>
+        <label>Template volume (µL)<input name="V_template_uL" type="number" min="0.000001" step="any" required></label>
+        <label>Elution volume (µL)<input name="V_elution_uL" type="number" min="0.000001" step="any" required></label>
+        <label>Plasma volume (mL)<input name="V_plasma_mL" type="number" min="0.000001" step="any" required></label>
+        <label>Zygosity factor<input name="Zygosity_Z" type="number" min="0.000001" step="any" required></label>
+        <label>dd-cfDNA (%)<input name="dd_cfDNA_pct" type="number" min="0" step="any" required></label>
+      </div>
+      <button type="submit">Calculate and save</button>
+    </form>
+    <div id="message" role="status"></div>
+    <div class="warning"><strong>Research prototype only.</strong> Coefficients are manually specified, not trained or clinically validated. Outputs must not be used for diagnosis, treatment, or patient-care decisions. Use synthetic/demo data only.</div>
+  </section>
+  <section class="panel">
+    <div class="table-heading">
+      <div><h2>Saved records</h2><p class="muted">Latest 100 records stored in the local SQLite database.</p></div>
+      <button class="secondary" id="refresh" type="button">Refresh</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Patient</th><th>Date</th><th>Calculated cp/mL</th><th>Prototype probability</th><th>CM score</th><th>Prototype status</th></tr></thead>
+        <tbody id="records"><tr><td colspan="6">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+const form = document.getElementById("patient-form");
+const message = document.getElementById("message");
+const records = document.getElementById("records");
+
+async function loadRecords() {
+  const response = await fetch("/api/patients");
+  const data = await response.json();
+  records.innerHTML = "";
+  if (!data.length) {
+    records.innerHTML = '<tr><td colspan="6">No saved records yet.</td></tr>';
+    return;
+  }
+  for (const row of data) {
+    const tr = document.createElement("tr");
+    const cells = [
+      row.patient_id, row.test_date, Number(row.cp_mL).toFixed(3),
+      Number(row.probability * 100).toFixed(2) + "%",
+      Number(row.cm_score).toFixed(4), row.prototype_status
+    ];
+    for (const value of cells) {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    }
+    records.appendChild(tr);
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message.className = "";
+  message.textContent = "Submitting…";
+  const payload = Object.fromEntries(new FormData(form).entries());
+  for (const key of [
+    "C_rxn_copies_uL", "V_rxn_uL", "V_template_uL",
+    "V_elution_uL", "V_plasma_mL", "Zygosity_Z", "dd_cfDNA_pct"
+  ]) payload[key] = Number(payload[key]);
+
+  const response = await fetch("/api/predict", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    message.className = "error";
+    message.textContent = result.detail || "Request failed.";
+    return;
+  }
+  message.className = "success";
+  message.textContent =
+    `Saved record #${result.id}. cp/mL: ${result.cp_mL}; ` +
+    `prototype probability: ${result.probability_percent}%; CM score: ${result.cm_score}.`;
+  form.reset();
+  await loadRecords();
+});
+
+document.getElementById("refresh").addEventListener("click", loadRecords);
+loadRecords();
+</script>
+</body>
+</html>

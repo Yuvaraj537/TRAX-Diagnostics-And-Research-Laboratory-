@@ -1,0 +1,179 @@
+:root {
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+    color: #172033;
+    background: #f3f6fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    padding: 25px max(5vw, 20px);
+    background: #13294b;
+    color: white;
+}
+
+.brand {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.brand span {
+    color: #58c4b8;
+}
+
+header p {
+    margin: 7px 0 0;
+    color: #d3deed;
+}
+
+main {
+    width: min(1100px, 92vw);
+    margin: 28px auto;
+    display: grid;
+    gap: 22px;
+}
+
+.panel {
+    background: white;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 5px 22px #1b315012;
+}
+
+h1,
+h2 {
+    margin: 0 0 8px;
+}
+
+h1 {
+    font-size: 23px;
+}
+
+h2 {
+    font-size: 19px;
+}
+
+.muted {
+    color: #64748b;
+    margin: 0 0 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+label {
+    display: grid;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #34435b;
+}
+
+input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 11px;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: 2px solid #9bded6;
+    border-color: #319b90;
+}
+
+button {
+    margin-top: 20px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #147d75;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+button.secondary {
+    margin: 0;
+    background: #e7eef7;
+    color: #203653;
+}
+
+.table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #e6ebf2;
+    white-space: nowrap;
+}
+
+th {
+    color: #52627a;
+    background: #f8fafc;
+}
+
+.warning {
+    margin-top: 20px;
+    padding: 13px;
+    background: #fff7e6;
+    border-left: 4px solid #e3a32b;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#message {
+    margin-top: 14px;
+    font-size: 14px;
+}
+
+.error {
+    color: #b42318;
+}
+
+.success {
+    color: #087443;
+}
+
+@media (max-width: 760px) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
